@@ -1,0 +1,48 @@
+== probe de capabilities | ns=experiment-01 | Wed Dec 16 21:31:44 -03 2026
+pod/scinet-probe-caps created
+NET_ADMIN: aceito pelo admission
+pod/scinet-probe-caps condition met
+node: dtn-crispie.njedge.net
+
+$ grep -E 'Cap(Eff|Bnd)' /proc/self/status
+CapEff:	00000000a80435fb
+CapBnd:	00000000a80435fb
+[exit 0]
+
+$ iperf3 --version | head -1
+iperf 3.20 (cJSON 1.7.15)
+[exit 0]
+
+$ iperf3 --help 2>&1 | grep -E 'fq-rate|--bitrate|--pacing' 
+  -b, --bitrate #[KMG][/#]  target bitrate in bits/sec (0 for unlimited)
+  --pacing-timer #[KMG]     set the Server timing for pacing, in microseconds (default 1000)
+  --fq-rate #[KMG]          enable fair-queuing based socket pacing in
+[exit 0]
+
+$ ip -br link
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+eth0@if792       UP             aa:b2:47:33:88:f7 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+[exit 0]
+
+$ tc qdisc show dev eth0
+qdisc noqueue 0: root refcnt 2 
+[exit 0]
+
+$ tc qdisc replace dev eth0 root fq maxrate 500mbit && tc -s qdisc show dev eth0
+qdisc fq 8001: root refcnt 2 limit 10000p flow_limit 100p buckets 1024 orphan_mask 1023 bands 3 priomap 1 2 2 2 1 2 0 0 1 1 1 1 1 1 1 1 weights 589824 196608 65536 quantum 17888b initial_quantum 89440b maxrate 500Mbit low_rate_threshold 550Kbit refill_delay 40ms timer_slack 10us horizon 10s horizon_drop 
+ Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+  flows 0 (inactive 0 throttled 0) band0_pkts 0 band1_pkts 0 band2_pkts 0
+  gc 0 highprio 0 throttled 0
+[exit 0]
+
+$ tc qdisc replace dev eth0 root tbf rate 500mbit burst 1mbit latency 50ms && tc qdisc show dev eth0
+qdisc tbf 8002: root refcnt 2 rate 500Mbit burst 128Kb lat 50ms 
+[exit 0]
+
+$ tc qdisc del dev eth0 root
+[exit 0]
+
+$ ss -ti | head -5
+State Recv-Q Send-Q Local Address:Port Peer Address:Port
+[exit 0]

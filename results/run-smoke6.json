@@ -1,0 +1,154 @@
+[
+ {
+  "test": "nrp/n1-free",
+  "kind": "n1-free",
+  "line": "n1-free            users=1    total   4.26 Gb/s  jain 1.0  cov_med 0.043  retr 264  rtt+ 0.1 ms",
+  "meta": {
+   "run": "smoke6",
+   "rep": "1",
+   "rate_mbit_per_user": "0",
+   "dur_s": "5",
+   "iperf_opts": "-Z",
+   "users_per_pod": "5",
+   "client_cpu": "0.5",
+   "server_cpu": "1",
+   "clients": "pas.salt.net.internet2.edu",
+   "servers": "k8s-gen4-07.ultralight.org",
+   "omit_s": 2.0,
+   "recorded": "2026-12-17T12:54:37-0300"
+  },
+  "aggregate": {
+   "users": 1,
+   "failed": 0,
+   "total_goodput_mbps": 4260.5,
+   "jain": 1.0,
+   "cov_median": 0.043,
+   "retransmits": 264,
+   "rtt_inflation_ms_median": 0.1,
+   "cpu_bound_users": 0,
+   "qdisc_maxrate_mbit_seen": [
+    0
+   ],
+   "condition_ok": true
+  },
+  "runs": [
+   {
+    "user": "u01",
+    "streams": 1,
+    "bytes_received": 2670592000,
+    "goodput_mbps": 4260.5,
+    "mean_mbps": 4137.5,
+    "cov": 0.043,
+    "min_mbps": 3930.7,
+    "retransmits": 264,
+    "rtt_ms_mean": 13.5,
+    "completion_s": null,
+    "series_mbps": [
+     4115.8,
+     4366.0,
+     3930.7
+    ],
+    "telemetry": {
+     "ping_p50_ms": 13.1,
+     "ping_p95_ms": 13.6,
+     "ping_max_ms": 13.8,
+     "ping_loss": 0.0,
+     "ping_base_ms": 13.5,
+     "rtt_inflation_ms": 0.1,
+     "client_cpu": 0.07,
+     "client_throttled_s": 0.0,
+     "server_cpu": 0.19,
+     "server_throttled_s": 0.0,
+     "qdisc_maxrate_mbit": [
+      0
+     ],
+     "qdisc_drops": 0,
+     "tx_mbps": 4148.2,
+     "rx_mbps": 4135.3,
+     "pod": "01",
+     "port": 5201,
+     "tcp_retrans": 251,
+     "app_limited_frac": 0.0,
+     "rwnd_limited_frac": 0.009,
+     "sndbuf_limited_frac": 0.0
+    }
+   }
+  ]
+ },
+ {
+  "test": "nrp/n1-limited",
+  "kind": "n1-limited",
+  "line": "n1-limited         users=1    total   3.56 Gb/s  jain 1.0  cov_med 0.059  retr 0  rtt+ 0.7 ms",
+  "meta": {
+   "run": "smoke6",
+   "rep": "1",
+   "rate_mbit_per_user": "5000",
+   "dur_s": "5",
+   "iperf_opts": "-Z",
+   "users_per_pod": "5",
+   "client_cpu": "0.5",
+   "server_cpu": "1",
+   "clients": "pas.salt.net.internet2.edu",
+   "servers": "k8s-gen4-07.ultralight.org",
+   "omit_s": 2.0,
+   "recorded": "2026-12-17T12:54:37-0300"
+  },
+  "aggregate": {
+   "users": 1,
+   "failed": 0,
+   "total_goodput_mbps": 3558.3,
+   "jain": 1.0,
+   "cov_median": 0.059,
+   "retransmits": 0,
+   "rtt_inflation_ms_median": 0.7,
+   "cpu_bound_users": 0,
+   "qdisc_maxrate_mbit_seen": [
+    5000
+   ],
+   "condition_ok": true
+  },
+  "runs": [
+   {
+    "user": "u01",
+    "streams": 1,
+    "bytes_received": 2230321152,
+    "goodput_mbps": 3558.3,
+    "mean_mbps": 3575.7,
+    "cov": 0.059,
+    "min_mbps": 3294.7,
+    "retransmits": 0,
+    "rtt_ms_mean": 17.56,
+    "completion_s": null,
+    "series_mbps": [
+     3807.4,
+     3625.0,
+     3294.7
+    ],
+    "telemetry": {
+     "ping_p50_ms": 13.5,
+     "ping_p95_ms": 14.2,
+     "ping_max_ms": 14.4,
+     "ping_loss": 0.0,
+     "ping_base_ms": 13.5,
+     "rtt_inflation_ms": 0.7,
+     "client_cpu": 0.06,
+     "client_throttled_s": 0.0,
+     "server_cpu": 0.19,
+     "server_throttled_s": 0.0,
+     "qdisc_maxrate_mbit": [
+      5000
+     ],
+     "qdisc_drops": 0,
+     "tx_mbps": 3686.3,
+     "rx_mbps": 3710.3,
+     "pod": "01",
+     "port": 5201,
+     "tcp_retrans": 0,
+     "app_limited_frac": 0.0,
+     "rwnd_limited_frac": 0.009,
+     "sndbuf_limited_frac": 0.0
+    }
+   }
+  ]
+ }
+]

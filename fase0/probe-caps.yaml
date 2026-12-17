@@ -1,0 +1,19 @@
+# Fase 0: testa se o namespace aceita NET_ADMIN e se tc/iperf3 funcionam no pod.
+# O probe.sh aplica este pod; se o admission recusar, ele tenta a variante sem capability.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: scinet-probe-caps
+  labels: {app: scinet, phase: "0"}
+spec:
+  restartPolicy: Never
+  activeDeadlineSeconds: 300
+  containers:
+  - name: net
+    image: nicolaka/netshoot
+    command: ["sh", "-c", "sleep 280"]
+    securityContext:
+      capabilities: {add: ["NET_ADMIN"]}
+    resources:
+      requests: {cpu: "1", memory: 1Gi}
+      limits:   {cpu: "1", memory: 1Gi}
