@@ -15,7 +15,25 @@ the control the SciNet agent would use. Everything is measured with our own tele
 
 ## Topology
 
-![Topology](docs/topologia.png)
+```mermaid
+flowchart LR
+  subgraph SLC["Salt Lake City (Internet2 node)"]
+    C1["Client pod 1<br/>users 1-5"]
+    C2["Client pod 2<br/>users 6-10"]
+  end
+  NET(["Internet2<br/>RTT 13 ms<br/>shared, capacity unknown"])
+  subgraph CIT["Caltech (NRP node)"]
+    S1["Server pod 1<br/>users 1-5"]
+    S2["Server pod 2<br/>users 6-10"]
+  end
+  C1 -- "tc cap per flow" --> NET
+  C2 -- "tc cap per flow" --> NET
+  NET --> S1
+  NET --> S2
+```
+
+Each user is one iperf3 flow. Every pod also runs a telemetry sidecar. Pod 2 on each
+side runs only in the 10-user rounds.
 
 Clients run on the Internet2 node in Salt Lake City, servers on a Caltech node
 (RTT 13 ms). We control only the sender's edge and measure at both ends; the network

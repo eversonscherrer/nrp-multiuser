@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw docs/fase0.svg, docs/fase1.svg and docs/topologia.svg (and PNGs if rsvg-convert exists).
+"""Draw docs/fase0.svg and docs/fase1.svg (and PNGs if rsvg-convert exists).
 
     python3 docs/figures.py
 
@@ -305,56 +305,6 @@ def fase1():
     s.save("fase1")
 
 
-# ---------------------------------------------------------------- Topology
-def topologia():
-    s = SVG(1600, 660)
-    s.text(40, 56, "Topology \u2014 Phase 1", size=30, weight="bold")
-    s.text(40, 88, "NRP Kubernetes nodes connected over Internet2 \u00b7 one TCP flow per user",
-           size=18, fill=INK2)
-
-    def node(x, title, host, pods):
-        s.rect(x, 130, 500, 400, fill=PANEL, stroke=LINE)
-        s.text(x + 24, 170, title, size=22, weight="bold")
-        s.text(x + 24, 196, host, size=15, fill=INK2)
-        for i, (name, l1, l2) in enumerate(pods):
-            y = 226 + i * 148
-            s.rect(x + 24, y, 452, 128, fill="#ffffff", stroke=POD, rx=6)
-            s.text(x + 44, y + 34, name, size=17, weight="bold")
-            s.text(x + 44, y + 64, l1, size=15)
-            s.text(x + 44, y + 92, l2, size=15, fill=INK2)
-
-    node(40, "Salt Lake City", "Internet2 node pas.salt.net.internet2.edu",
-         [("Client pod 1 \u00b7 users 1\u20135", "5 \u00d7 iperf3 client", "+ telemetry sidecar"),
-          ("Client pod 2 \u00b7 users 6\u201310", "5 \u00d7 iperf3 client", "+ telemetry sidecar")])
-    node(1060, "Caltech", "NRP node k8s-gen4-07.ultralight.org",
-         [("Server pod 1 \u00b7 users 1\u20135", "5 \u00d7 iperf3 server", "+ telemetry sidecar"),
-          ("Server pod 2 \u00b7 users 6\u201310", "5 \u00d7 iperf3 server", "+ telemetry sidecar")])
-
-    # per-flow cap at the client edge
-    for i in range(2):
-        y = 226 + i * 148
-        s.rect(370, y + 30, 120, 68, fill=INK, stroke=INK, rx=6)
-        s.text(430, y + 60, "eth0", size=16, weight="bold", fill="#ffffff", anchor="middle")
-        s.text(430, y + 83, "cap per flow", size=13, fill="#ffffff", anchor="middle")
-        s.line(490, y + 64, 1082, y + 64, stroke=INK2, sw=2, arrow=True)
-
-    # WAN
-    s.rect(620, 250, 360, 210, fill="#ffffff", stroke=POD, sw=1.5, rx=14, dash="6 5")
-    s.text(800, 318, "Internet2", size=24, weight="bold", anchor="middle")
-    s.text(800, 352, "RTT 13 ms", size=17, anchor="middle")
-    s.text(800, 382, "shared with other traffic", size=15, fill=INK2, anchor="middle")
-    s.text(800, 406, "capacity unknown", size=15, fill=INK2, anchor="middle")
-
-    # legend
-    y = 580
-    s.rect(40, y - 18, 22, 22, fill=INK, rx=4)
-    s.text(74, y, "tc fq maxrate on the client\u2019s eth0: the per-user cap (capped rounds only)", size=16)
-    s.text(40, y + 36, "Pod 2 on each side runs only in the 10-user rounds. Telemetry: TCP state, "
-           "interface bytes, qdisc, ping and CPU, every second.", size=16, fill=INK2)
-    s.save("topologia")
-
-
 if __name__ == "__main__":
     fase0()
     fase1()
-    topologia()
