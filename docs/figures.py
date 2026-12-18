@@ -306,106 +306,51 @@ def fase1():
 
 
 # ---------------------------------------------------------------- Topology
-SITES = {  # name: (lon, lat, label, sub, kind)
-    "slc": (-111.9, 40.76, "Salt Lake City", "pas.salt.net.internet2.edu", "client"),
-    "cit": (-118.13, 34.15, "Caltech, Pasadena", "k8s-gen4-07.ultralight.org", "server"),
-    "den": (-104.99, 39.74, "Denver", "pas.denv.net.internet2.edu", "earlier"),
-    "boi": (-116.2, 43.6, "Boise", "", "cand"),
-    "mso": (-114.0, 46.87, "Missoula", "", "cand"),
-    "phx": (-112.07, 33.45, "Phoenix", "", "cand"),
-}
-
-
 def topologia():
-    s = SVG(1600, 960)
-    s.text(40, 56, "Topology \u2014 where the flows run, what we control and what we can see",
-           size=30, weight="bold")
-    s.text(40, 88, "NRP / Nautilus Kubernetes nodes on Internet2 \u00b7 schematic, positions approximate",
+    s = SVG(1600, 660)
+    s.text(40, 56, "Topology \u2014 Phase 1", size=30, weight="bold")
+    s.text(40, 88, "NRP Kubernetes nodes connected over Internet2 \u00b7 one TCP flow per user",
            size=18, fill=INK2)
 
-    # left: map schematic
-    mx, my, mw, mh = 40, 120, 760, 700
-    s.rect(mx, my, mw, mh, fill=PANEL, stroke=LINE)
-    s.text(mx + 24, my + 38, "Sites", size=21, weight="bold")
+    def node(x, title, host, pods):
+        s.rect(x, 130, 500, 400, fill=PANEL, stroke=LINE)
+        s.text(x + 24, 170, title, size=22, weight="bold")
+        s.text(x + 24, 196, host, size=15, fill=INK2)
+        for i, (name, l1, l2) in enumerate(pods):
+            y = 226 + i * 148
+            s.rect(x + 24, y, 452, 128, fill="#ffffff", stroke=POD, rx=6)
+            s.text(x + 44, y + 34, name, size=17, weight="bold")
+            s.text(x + 44, y + 64, l1, size=15)
+            s.text(x + 44, y + 92, l2, size=15, fill=INK2)
 
-    def xy(lon, lat):
-        return (mx + 60 + (lon + 121) / 18 * (mw - 180), my + 90 + (48 - lat) / 16 * (mh - 170))
+    node(40, "Salt Lake City", "Internet2 node pas.salt.net.internet2.edu",
+         [("Client pod 1 \u00b7 users 1\u20135", "5 \u00d7 iperf3 client", "+ telemetry sidecar"),
+          ("Client pod 2 \u00b7 users 6\u201310", "5 \u00d7 iperf3 client", "+ telemetry sidecar")])
+    node(1060, "Caltech", "NRP node k8s-gen4-07.ultralight.org",
+         [("Server pod 1 \u00b7 users 1\u20135", "5 \u00d7 iperf3 server", "+ telemetry sidecar"),
+          ("Server pod 2 \u00b7 users 6\u201310", "5 \u00d7 iperf3 server", "+ telemetry sidecar")])
 
-    P = {k: xy(v[0], v[1]) for k, v in SITES.items()}
-    (x1, y1), (x2, y2) = P["slc"], P["cit"]
-    s.line(*P["den"], x2 + 8, y2 - 4, stroke=POD, sw=2, dash="7 6")
-    s.add(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{INK}" stroke-width="4"/>')
-    lx, ly = (x1 + x2) / 2, (y1 + y2) / 2
-    lx -= 220
-    s.rect(lx - 6, ly - 34, 200, 52, fill="#ffffff", stroke=INK, rx=6)
-    s.text(lx + 94, ly - 13, "Phase 1 path", size=15, weight="bold", anchor="middle")
-    s.text(lx + 94, ly + 8, "RTT 13 ms \u00b7 1\u201310 users", size=14, fill=INK2, anchor="middle")
-    dx, dy = (P["den"][0] + x2) / 2, (P["den"][1] + y2) / 2
-    s.text(dx + 10, dy + 34, "test of 15 Dec: RTT 23 ms", size=14, fill=INK2)
-    for k, (lon, lat, lab, sub, kind) in SITES.items():
-        x, y = P[k]
-        if kind == "cand":
-            s.add(f'<circle cx="{x}" cy="{y}" r="8" fill="#ffffff" stroke="{POD}" stroke-width="2" '
-                  f'stroke-dasharray="3 3"/>')
-            s.text(x + 14, y + 5, lab, size=15, fill=INK2)
-            continue
-        r = 13 if kind != "earlier" else 10
-        fill = INK if kind != "earlier" else "#ffffff"
-        s.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{INK}" stroke-width="2"/>')
-        ax = "end" if k == "cit" else "start"
-        ox = -20 if k == "cit" else 20
-        if k == "slc":
-            ox = 20
-        s.text(x + ox, y - 8, lab, size=17, weight="bold", anchor=ax)
-        s.text(x + ox, y + 14, sub, size=13, fill=INK2, anchor=ax)
-    ky = my + mh - 92
-    s.add(f'<circle cx="{mx + 34}" cy="{ky}" r="8" fill="{INK}"/>')
-    s.text(mx + 52, ky + 5, "used in Phase 1 (clients at Salt Lake, servers at Caltech)", size=14)
-    s.add(f'<circle cx="{mx + 34}" cy="{ky + 28}" r="7" fill="#ffffff" stroke="{INK}" stroke-width="2"/>')
-    s.text(mx + 52, ky + 33, "earlier single-pair test", size=14)
-    s.add(f'<circle cx="{mx + 34}" cy="{ky + 56}" r="7" fill="#ffffff" stroke="{POD}" stroke-width="2" '
-          f'stroke-dasharray="3 3"/>')
-    s.text(mx + 52, ky + 61, "candidate client sites for spread destinations (not checked yet)", size=14)
+    # per-flow cap at the client edge
+    for i in range(2):
+        y = 226 + i * 148
+        s.rect(370, y + 30, 120, 68, fill=INK, stroke=INK, rx=6)
+        s.text(430, y + 60, "eth0", size=16, weight="bold", fill="#ffffff", anchor="middle")
+        s.text(430, y + 83, "cap per flow", size=13, fill="#ffffff", anchor="middle")
+        s.line(490, y + 64, 1082, y + 64, stroke=INK2, sw=2, arrow=True)
 
-    # right: what one flow crosses
-    rx, rw = 830, 730
-    s.rect(rx, my, rw, mh, fill=PANEL, stroke=LINE)
-    s.text(rx + 24, my + 38, "What one flow crosses", size=21, weight="bold")
-    bands = [("controlled", "We set the cap here", "#ffffff", INK, 2.5),
-             ("observed", "Our sidecars measure here", "#ffffff", POD, 1.5),
-             ("hidden", "Not visible to us", PANEL, POD, 1.5)]
-    steps = [
-        ("Client pod (Salt Lake)", "users u01\u2026u10, one TCP flow and one port each", "observed"),
-        ("eth0 of the client pod", "tc fq maxrate: per-flow cap (the agent\u2019s control)", "controlled"),
-        ("Node NIC, Salt Lake", "shared with other NRP pods on the node", "hidden"),
-        ("Internet2 backbone and regional / campus networks", "shared with others\u2019 traffic, capacity unknown", "hidden"),
-        ("Node NIC, Caltech", "shared with other NRP pods on the node", "hidden"),
-        ("Server pod (Caltech)", "iperf3 -s, one port per user", "observed"),
-    ]
-    y = my + 66
-    bh, gap = 72, 22
-    style = {b[0]: b for b in bands}
-    for i, (t, sub, kind) in enumerate(steps):
-        _, _, fill, stroke, sw = style[kind]
-        dash = "6 5" if kind == "hidden" else None
-        s.rect(rx + 24, y, rw - 48, bh, fill=fill, stroke=stroke, sw=sw, rx=6, dash=dash)
-        s.text(rx + 44, y + 30, t, size=16, weight="bold", fill=INK if kind != "hidden" else INK2)
-        s.text(rx + 44, y + 54, sub, size=14, fill=INK2)
-        tag = {"controlled": "CONTROL", "observed": "OBSERVE", "hidden": "HIDDEN"}[kind]
-        s.text(rx + rw - 44, y + 30, tag, size=13, weight="bold",
-               fill=INK if kind != "hidden" else INK2, anchor="end")
-        if i < len(steps) - 1:
-            s.line(rx + rw / 2, y + bh, rx + rw / 2, y + bh + gap - 2, arrow=True)
-        y += bh + gap
-    s.lines(rx + 24, y + 6, ["Pods talk over the NRP pod overlay (10.244.x.x addresses): a traceroute from a pod shows",
-                             "one hop between nodes (Denver test, 15 Dec). The WAN route is invisible from inside,",
-                             "so a bottleneck there is inferred from retransmits and RTT seen at the two ends."],
-            size=14, fill=INK2, italic=True, gap=20)
+    # WAN
+    s.rect(620, 250, 360, 210, fill="#ffffff", stroke=POD, sw=1.5, rx=14, dash="6 5")
+    s.text(800, 318, "Internet2", size=24, weight="bold", anchor="middle")
+    s.text(800, 352, "RTT 13 ms", size=17, anchor="middle")
+    s.text(800, 382, "shared with other traffic", size=15, fill=INK2, anchor="middle")
+    s.text(800, 406, "capacity unknown", size=15, fill=INK2, anchor="middle")
 
-    s.rect(40, 850, 1520, 70, fill="#ffffff", stroke=INK, sw=2)
-    s.text(64, 893, "In short:", size=19, weight="bold")
-    s.text(154, 893, "we act only at the sender\u2019s edge and measure at both ends; everything in "
-           "between is the \u201cpartial visibility\u201d case.", size=19)
+    # legend
+    y = 580
+    s.rect(40, y - 18, 22, 22, fill=INK, rx=4)
+    s.text(74, y, "tc fq maxrate on the client\u2019s eth0: the per-user cap (capped rounds only)", size=16)
+    s.text(40, y + 36, "Pod 2 on each side runs only in the 10-user rounds. Telemetry: TCP state, "
+           "interface bytes, qdisc, ping and CPU, every second.", size=16, fill=INK2)
     s.save("topologia")
 
 
